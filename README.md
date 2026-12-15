@@ -35,6 +35,7 @@ What this image adds to Hyperburst, and why:
 | **Memory fraction 0.93** | Upstream's 0.96, and 0.94, crashed the server on long prompts. |
 | **Prefill in 4,096-token chunks**, 8,192 per batch (as pennyroyal) | Hyperburst's 8,192 and 16,384 crashed both servers under several long agent prompts at once. |
 | **8 requests at once** | Highest total throughput for an agent workload. |
+| **Working `/v1/responses`** for text-only requests | Hyperburst's Responses endpoint fails every request without an image ("texts cannot be empty"); the image patches it. Chat Completions was not affected. |
 | API key, model name, `0.0.0.0` | Hyperburst's launcher binds `127.0.0.1` with no key. |
 | Four build fixes | The fork does not build on the base image as it is; see [troubleshooting](docs/troubleshooting.md#build). |
 

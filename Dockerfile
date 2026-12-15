@@ -65,6 +65,28 @@ assert source.count(old) == 1, "serving_chat.py changed upstream; review patch 5
 path.write_text(source.replace(old, new))
 PATCH
 
+# 6. /v1/responses answers text-only requests. For a vision model the fork's chat endpoint skips
+#    rendering the prompt as text when a request carries no image, video or audio
+#    (SGLANG_CHAT_SKIP_VLM_TEXT_ROUNDTRIP, on by default) and sends the token ids instead. The
+#    Responses endpoint was not changed with it and still sent the text, now empty, so every
+#    text-only request failed with "texts cannot be empty and tokenizer must be initialized".
+#    Now it sends the token ids whenever the text was skipped.
+RUN /opt/pennyroyal/.venv/bin/python - <<'PATCH'
+from pathlib import Path
+path = Path("/opt/hyperburst/python/sglang/srt/entrypoints/openai/serving_responses.py")
+source = path.read_text()
+old = """        if is_multimodal:
+            request_prompts = [processed_messages.prompt]
+            engine_prompts = [processed_messages.prompt]
+"""
+new = """        if is_multimodal and processed_messages.prompt:
+            request_prompts = [processed_messages.prompt]
+            engine_prompts = [processed_messages.prompt]
+"""
+assert source.count(old) == 1, "serving_responses.py changed upstream; review patch 6"
+path.write_text(source.replace(old, new))
+PATCH
+
 COPY --chmod=755 serve.sh /usr/local/bin/hyperburst-serve
 RUN mkdir -p /model /cache \
  && chown -R "$BASE_USER" /opt/hyperburst /opt/flashinfer-0.6.17 /cache

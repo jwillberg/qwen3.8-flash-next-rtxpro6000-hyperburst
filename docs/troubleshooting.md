@@ -99,6 +99,23 @@ a request that names none. If the patch stops applying to a newer fork commit, t
 with "serving_chat.py changed upstream; review patch 5" instead of building an image whose levels
 silently do nothing. The level names are `xhigh`, `medium` and `low`; there is no `high`.
 
+### `/v1/responses` fails with `texts cannot be empty and tokenizer must be initialized` (stock Hyperburst)
+
+Every Responses request without an image, video or audio fails: HTTP 400, or an error event in
+the middle of a stream, which LiteLLM reports as "Response API in-stream error". The same request
+to `/v1/chat/completions` works. Clients that speak the Responses API (Qwen Code with
+`"wireApi": "responses"`, Codex) get no answers at all.
+
+**Cause.** For a vision model the fork's chat endpoint no longer renders the prompt as text when a
+request carries no media (`SGLANG_CHAT_SKIP_VLM_TEXT_ROUNDTRIP`, on by default); it sends the token
+ids. The Responses endpoint builds its prompt with the same code but still sends the text, which
+is now empty. pennyroyal's SGLang always rendered the text, so it did not have the error.
+
+**Fix in the image.** Step 6 of the Dockerfile patches the Responses endpoint to send the token ids
+whenever the text was skipped. If the patch stops applying to a newer fork commit, the build fails
+with "serving_responses.py changed upstream; review patch 6". On stock Hyperburst, start the
+server with `SGLANG_CHAT_SKIP_VLM_TEXT_ROUNDTRIP=0` instead.
+
 ### A reply stops at `max_tokens` without an answer, or ends with no answer at all
 
 **Cause.** At `xhigh`, Qwen3.8-Flash-Next sometimes keeps thinking in a long loop, repeating
