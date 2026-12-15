@@ -54,6 +54,8 @@ The same ten tasks with the thinking budget, eight at once, `WA_MEM_FRACTION` 0.
 | none | 721 tok/s | 462 s | 5 of 10 | 1 | 0 |
 | 32,768 (default) | 738 tok/s | 320 s | 5 of 10 | 0 | 1 |
 | 16,384 | 644 tok/s | 278 s | 5 of 10 | 0 | 1 |
+| 65,536 | 693 tok/s | 468 s | 5 of 10 | 0 | 0 |
+| 131,072 | 715 tok/s | 431 s | 5 of 10 | 0 | 0 |
 
 What a broken answer is, and why 32,768 is the default: [settings.md](settings.md#thinking-budget).
 
@@ -72,6 +74,8 @@ Judged by [bench/replay.py](../bench/replay.py).
 | 0.94, `CONC=8`, budget 32,768 | 8 | **all 8 failed**: out-of-memory crash at start | — |
 | 0.93, `CONC=8`, budget 32,768 | 8 | 8 ok | 421 tok/s |
 | 0.93, `CONC=8`, budget 16,384 | 8 | 8 ok | 499 tok/s |
+| 0.93, `CONC=8`, budget 65,536 | 8 | 8 ok | 499 tok/s |
+| 0.93, `CONC=8`, budget 131,072 | 8 | 8 ok | 509 tok/s |
 | 0.93, production: two servers behind LiteLLM, default `medium` | 16 | **16 ok**, in 55 s | 1,034 tok/s |
 
 Every tool call in every run was valid, also on the 201k-token conversation. The request that

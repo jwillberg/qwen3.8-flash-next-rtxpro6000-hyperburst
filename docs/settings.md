@@ -83,9 +83,18 @@ Measured on the coding benchmark, ten tasks eight at once at `xhigh`:
 | none | 462 s | 721 tok/s | 5 of 10 | 1 | 0 |
 | 32,768 | 320 s | 738 tok/s | 5 of 10 | 0 | 1 |
 | 16,384 | **278 s** | 644 tok/s | 5 of 10 | 0 | 1 |
+| 65,536 | 468 s | 693 tok/s | 5 of 10 | 0 | 0 |
+| 131,072 | 431 s | 715 tok/s | 5 of 10 | 0 | 0 |
 
-The budget did not cost quality, even at 16,384 where 9 of 10 requests hit it, and it ended the
-runaways. The broken answer is the price: once in ten calls the model, cut off in mid-thought,
+The 65,536 and 131,072 runs sent `max_tokens` 16,384 above the budget (81,920 and 147,456);
+the others sent 60,000. At 65,536 two answers thought up to the budget and still answered
+correctly formed code; at 131,072 none reached it (the longest thought 67,000 tokens), and no
+request fell into a loop in that run, so it shows the model with room rather than a runaway
+cut short. A runaway at 131,072 would cost about 15 minutes at eight at once.
+
+The budget did not cost quality, and a larger one did not add any: every budget passed the
+same 5 of 10 (failed tests over the five failed answers: 26 at 65,536, 21 at 131,072). It
+held even at 16,384, where 9 of 10 requests hit it, and it ended the runaways. The broken answer is the price: once in ten calls the model, cut off in mid-thought,
 went on thinking in its answer (82,000 characters, a module that does not import). That fails
 in minutes instead of after 60,000 tokens, and the client sees it the same way: as an answer
 that fails its checks. 32,768 is the default because it cuts only the long tail.
