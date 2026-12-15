@@ -10,7 +10,7 @@ What each setting does, what this image uses, and why. The numbers come from
 | `HB_API_KEY` | empty | Required bearer token. Empty means no key: only for a server nobody else can reach. |
 | `HB_SERVED_MODEL_NAME` | `qwen3.8-flash-next` | The model name in `/v1/models` and in requests. |
 | `HB_REASONING_EFFORT` | `medium` | Thinking level of a request that names none: `medium`, `xhigh` or `low`. Empty: the chat template's own default, `xhigh`. A request's own level always wins. |
-| `HB_MAX_THINK_TOKENS` | `32768` | Thinking budget per request; then the server ends the thinking and the model answers. `0` turns the limit off. |
+| `HB_MAX_THINK_TOKENS` | `131072` | Thinking budget per request; then the server ends the thinking and the model answers. `0` turns the limit off. Give requests a `max_tokens` above it (150,000), or a long thought ends at `max_tokens` instead. |
 | `HB_PORT` | `8001` | Port inside the container. |
 | `HB_PROFILE` | `wa` | Hyperburst's launcher profile. `wa` is the multi-request profile; keep it. |
 
@@ -94,10 +94,11 @@ cut short. A runaway at 131,072 would cost about 15 minutes at eight at once.
 
 The budget did not cost quality, and a larger one did not add any: every budget passed the
 same 5 of 10 (failed tests over the five failed answers: 26 at 65,536, 21 at 131,072). It
-held even at 16,384, where 9 of 10 requests hit it, and it ended the runaways. The broken answer is the price: once in ten calls the model, cut off in mid-thought,
-went on thinking in its answer (82,000 characters, a module that does not import). That fails
-in minutes instead of after 60,000 tokens, and the client sees it the same way: as an answer
-that fails its checks. 32,768 is the default because it cuts only the long tail.
+held even at 16,384, where 9 of 10 requests hit it, and it ended the runaways. A small budget
+has a price: at 16,384 and 32,768, once in ten calls the model, cut off in mid-thought, went
+on thinking in its answer (82,000 characters, a module that does not import). At 65,536 and
+131,072 every answer was code. 131,072 is the default: it leaves the model's longest real
+thoughts alone and still ends a runaway, at the cost of a longer wait when one happens.
 
 ## How many at once
 

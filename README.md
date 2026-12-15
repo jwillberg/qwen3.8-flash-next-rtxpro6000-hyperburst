@@ -30,7 +30,7 @@ What this image adds to Hyperburst, and why:
 | | Why |
 |---|---|
 | **Per-request thinking level**, default `medium` | `medium` is about 10× faster per task at close quality; a request asks for `xhigh` when it needs it. Stock SGLang lets the server default overwrite the request's level; the image patches that. |
-| **Thinking budget 32,768 tokens** (strict thinking) | Ends the runaway thinking loops `xhigh` falls into about once in 10–15 calls, without costing quality. |
+| **Thinking budget 131,072 tokens** (strict thinking) | Ends the runaway thinking loops `xhigh` falls into about once in 10–15 calls. Budgets of 16k–128k passed the same tasks; 32k and 16k broke one answer in ten, 64k and 128k none. |
 | **Memory fraction 0.93** | Upstream's 0.96, and 0.94, crashed the server on long prompts. |
 | **8 requests at once** | Highest total throughput for an agent workload. |
 | API key, model name, `0.0.0.0` | Hyperburst's launcher binds `127.0.0.1` with no key. |
@@ -72,7 +72,7 @@ folder, and later starts take under a minute.
 ```bash
 curl -s http://127.0.0.1:8001/v1/chat/completions \
   -H "Authorization: Bearer $HB_API_KEY" -H "Content-Type: application/json" \
-  -d '{"model": "qwen3.8-flash-next", "max_tokens": 32000, "reasoning_effort": "xhigh",
+  -d '{"model": "qwen3.8-flash-next", "max_tokens": 150000, "reasoning_effort": "xhigh",
        "messages": [{"role": "user", "content": "Write a Python function that merges two sorted lists."}]}'
 ```
 

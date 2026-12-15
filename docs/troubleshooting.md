@@ -106,7 +106,7 @@ earlier reasoning, until it reaches `max_tokens`. This is the model's behaviour;
 the pennyroyal engine and on Hyperburst alike, and Hyperburst's author reports the same in
 long-form tests.
 
-**What the image does.** The thinking budget (`HB_MAX_THINK_TOKENS`, 32,768 by default) ends
+**What the image does.** The thinking budget (`HB_MAX_THINK_TOKENS`, 131,072 by default) ends
 the thinking and makes the model answer; see [settings.md](settings.md#thinking-budget). About
 one answer in ten that hits the budget keeps thinking in its answer text instead.
 

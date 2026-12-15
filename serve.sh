@@ -10,7 +10,7 @@
 #   - think at HB_REASONING_EFFORT (default medium) unless the request names its own level
 #     (`reasoning_effort` or `chat_template_kwargs.reasoning_effort`), which wins; the image
 #     patches SGLang for that (Dockerfile step 5). Empty: the chat template's own default, xhigh;
-#   - end the thinking after HB_MAX_THINK_TOKENS tokens (default 32768; 0 turns the limit off):
+#   - end the thinking after HB_MAX_THINK_TOKENS tokens (default 131072; 0 turns the limit off):
 #     SGLang's strict thinking masks every token but </think> once the budget is spent, and the
 #     model goes on with its answer.
 # Extra arguments to `docker run IMAGE ...` are passed on to SGLang after these.
@@ -32,7 +32,7 @@ args=(
 if [ -n "${HB_API_KEY:-}" ]; then
   args+=(--api-key "$HB_API_KEY")
 fi
-think_budget="${HB_MAX_THINK_TOKENS:-32768}"
+think_budget="${HB_MAX_THINK_TOKENS:-131072}"
 if ! [[ "$think_budget" =~ ^[0-9]+$ ]]; then
   echo "HB_MAX_THINK_TOKENS must be a whole number of tokens (0 turns the limit off)" >&2; exit 2
 fi

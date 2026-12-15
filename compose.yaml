@@ -21,7 +21,7 @@ services:
       HB_SERVED_MODEL_NAME: ${HB_SERVED_MODEL_NAME:-qwen3.8-flash-next}
       HB_REASONING_EFFORT: ${HB_REASONING_EFFORT-medium}
       CONC: ${CONC:-8}
-      HB_MAX_THINK_TOKENS: ${HB_MAX_THINK_TOKENS:-32768}
+      HB_MAX_THINK_TOKENS: ${HB_MAX_THINK_TOKENS:-131072}
     ports:
       - "${HB_PUBLISH:-127.0.0.1:8001}:8001"
     volumes:

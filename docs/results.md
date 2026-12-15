@@ -52,12 +52,12 @@ The same ten tasks with the thinking budget, eight at once, `WA_MEM_FRACTION` 0.
 | Thinking budget | Together | Wall time | Tasks passed | Ran to `max_tokens` | Broken answer |
 |---|---|---|---|---|---|
 | none | 721 tok/s | 462 s | 5 of 10 | 1 | 0 |
-| 32,768 (default) | 738 tok/s | 320 s | 5 of 10 | 0 | 1 |
+| 32,768 | 738 tok/s | 320 s | 5 of 10 | 0 | 1 |
 | 16,384 | 644 tok/s | 278 s | 5 of 10 | 0 | 1 |
 | 65,536 | 693 tok/s | 468 s | 5 of 10 | 0 | 0 |
-| 131,072 | 715 tok/s | 431 s | 5 of 10 | 0 | 0 |
+| 131,072 (default) | 715 tok/s | 431 s | 5 of 10 | 0 | 0 |
 
-What a broken answer is, and why 32,768 is the default: [settings.md](settings.md#thinking-budget).
+What a broken answer is, and why 131,072 is the default: [settings.md](settings.md#thinking-budget).
 
 ## Long agent prompts with tool calls
 
