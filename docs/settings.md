@@ -21,6 +21,8 @@ What each setting does, what this image uses, and why. The numbers come from
 | `FLASH_NEXT_EDITION` | `normal` | The edition with no output-changing approximations on by default (see [Editions](#editions)). |
 | `CONC` | `8` | Requests decoded at once. See [How many at once](#how-many-at-once). |
 | `WA_MEM_FRACTION` | `0.93` | Share of GPU memory for weights and caches. Upstream's 0.96, and 0.94, crashed the server; see [Memory](#memory). |
+| `CONTEXT_LENGTH` | `524288` | Longest request, prompt and answer together. Above the model's native 262,144 the launcher adds factor-2 YaRN, as pennyroyal does; see [Context length](#context-length). |
+| `WA_LONG_MEM_FRACTION` | `0.93` | The memory share the launcher switches to when `CONTEXT_LENGTH` is above 262,144. Upstream's default is 0.96, which crashes; this keeps 0.93. |
 | `TARGET_MODEL` | `/model` | Where the checkpoint is mounted. |
 | `XDG_CACHE_HOME`, `HOME` | `/cache` | Compiled kernels and CUDA graphs go to the mounted cache. |
 | `DISPLAY_RESERVE_GB` | `0` | The GPU drives no display. |
@@ -100,6 +102,21 @@ on thinking in its answer (82,000 characters, a module that does not import). At
 131,072 every answer was code. 131,072 is the default: it leaves the model's longest real
 thoughts alone and still ends a runaway, at the cost of a longer wait when one happens.
 
+## Context length
+
+The model's native window is 262,144 tokens, and that is what Hyperburst serves unless told
+otherwise. With `CONTEXT_LENGTH` above it, Hyperburst's `serve-local.sh` passes the same
+factor-2 YaRN rope override pennyroyal uses (`original_max_position_embeddings` 262,144) and
+allows the longer window, so the image serves 524,288 tokens.
+
+Measured at 524,288 with `WA_LONG_MEM_FRACTION` 0.93: 741,696 KV tokens and 3.55 GB free after
+start; a code hidden early in prompts of 94,513, 283,400 and 425,078 tokens was read back each
+time (8, 24 and 28 s); the eight long agent prompts passed 8 of 8 at eight at once.
+
+The KV cache holds one full 524k request plus smaller ones; more full-length requests wait in
+the queue. Pennyroyal's cache is larger (1,265,408 tokens) because it keeps the dense layers in
+NVFP4 (66.2 GB of weights against 71.5 GB here) and runs at 0.96.
+
 ## How many at once
 
 `CONC` sets how many requests decode together (`--max-running-requests`) and selects the CUDA
@@ -136,7 +153,7 @@ A crash is not limited to the request that ran out of memory: the scheduler rais
 `torch.OutOfMemoryError` (in the linear-attention prefill at 0.96, in an attention prefill of a
 1,430-token prompt at 0.94), the server shut itself down, and every open request got HTTP 500
 and then "connection refused". 0.94 is on the edge; 0.93 held in every test, with room for three
-full 262k-token contexts in its KV cache.
+full 262k-token contexts, or one 524k context and more, in its KV cache.
 
 `CONC` matters as well: the launcher keeps five recurrent-state slots per concurrent request
 (`WA_SLOTS = 5 × CONC`), and those come out of the same share, so a higher `CONC` leaves less KV

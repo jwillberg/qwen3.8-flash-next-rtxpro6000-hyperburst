@@ -80,6 +80,8 @@ ENV PATH=/opt/pennyroyal/.venv/bin:$PATH \
     FLASH_NEXT_EDITION=normal \
     CONC=8 \
     WA_MEM_FRACTION=0.93 \
+    CONTEXT_LENGTH=524288 \
+    WA_LONG_MEM_FRACTION=0.93 \
     DISPLAY_RESERVE_GB=0 \
     MAX_JOBS=6
 WORKDIR /opt/hyperburst
