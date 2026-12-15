@@ -1,0 +1,29 @@
+# One Hyperburst server on one RTX PRO 6000. Copy .env.example to .env and fill it in, then:
+#   docker compose up -d && docker compose logs -f
+services:
+  hyperburst:
+    image: qwen3.8-flash-next-hyperburst:31d982ca5
+    build: .
+    init: true                 # reaps the launcher's compiler and worker processes
+    restart: unless-stopped
+    stop_grace_period: 60s     # the launcher needs longer than Docker's 10 s to exit
+    gpus:
+      - driver: nvidia
+        device_ids: ["${HB_GPU:-0}"]
+        capabilities: [gpu]
+    shm_size: 16g
+    ulimits:
+      memlock: -1
+    security_opt:
+      - seccomp=unconfined     # as the pennyroyal base image is run; shm, memlock likewise
+    environment:
+      HB_API_KEY: ${HB_API_KEY:?set HB_API_KEY in .env}
+      HB_SERVED_MODEL_NAME: ${HB_SERVED_MODEL_NAME:-qwen3.8-flash-next}
+      HB_REASONING_EFFORT: ${HB_REASONING_EFFORT-medium}
+      CONC: ${CONC:-8}
+      HB_MAX_THINK_TOKENS: ${HB_MAX_THINK_TOKENS:-32768}
+    ports:
+      - "${HB_PUBLISH:-127.0.0.1:8001}:8001"
+    volumes:
+      - ${HB_MODEL_DIR:?set HB_MODEL_DIR in .env}:/model:ro
+      - ${HB_CACHE_DIR:-./cache}:/cache
