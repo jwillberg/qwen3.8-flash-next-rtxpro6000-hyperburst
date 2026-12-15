@@ -120,6 +120,10 @@ the first try was `medium`.
 `WA_MEM_FRACTION` 0.96, and 0.94, leave too little; so does another process that allocates memory
 on the same GPU after the server started.
 
-**What to do.** Keep the image's 0.93, keep the GPU to this server, or lower the fraction by
+Several long prompts prefilled at once need more as well: 8,192-token chunks and 16,384-token
+prefill batches crashed under 7,000–10,000-token agent prompts.
+
+**What to do.** Keep the image's 0.93, its 4,096-token chunks (`FLASH_NEXT_CHUNK`) and 8,192-token
+prefill batches (`HB_MAX_PREFILL_TOKENS`), keep the GPU to this server, or lower the fraction by
 what the other process needs. See [settings.md](settings.md#memory). The container restarts
 by itself (`restart: unless-stopped`); the requests that were open are lost.

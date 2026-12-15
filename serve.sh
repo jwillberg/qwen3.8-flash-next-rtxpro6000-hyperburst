@@ -28,6 +28,7 @@ args=(
   --host 0.0.0.0 --port "${HB_PORT:-8001}"
   --served-model-name "${HB_SERVED_MODEL_NAME:-qwen3.8-flash-next}"
   --default-chat-template-kwargs "$template_kwargs"
+  --max-prefill-tokens "${HB_MAX_PREFILL_TOKENS:-8192}"
 )
 if [ -n "${HB_API_KEY:-}" ]; then
   args+=(--api-key "$HB_API_KEY")

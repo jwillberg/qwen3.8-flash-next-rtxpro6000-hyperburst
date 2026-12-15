@@ -11,6 +11,7 @@ What each setting does, what this image uses, and why. The numbers come from
 | `HB_SERVED_MODEL_NAME` | `qwen3.8-flash-next` | The model name in `/v1/models` and in requests. |
 | `HB_REASONING_EFFORT` | `medium` | Thinking level of a request that names none: `medium`, `xhigh` or `low`. Empty: the chat template's own default, `xhigh`. A request's own level always wins. |
 | `HB_MAX_THINK_TOKENS` | `131072` | Thinking budget per request; then the server ends the thinking and the model answers. `0` turns the limit off. Give requests a `max_tokens` above it (150,000), or a long thought ends at `max_tokens` instead. |
+| `HB_MAX_PREFILL_TOKENS` | `8192` | Most prompt tokens prefilled in one batch, across requests. SGLang's default 16,384 ran out of GPU memory under several long prompts at once; see [Memory](#memory). |
 | `HB_PORT` | `8001` | Port inside the container. |
 | `HB_PROFILE` | `wa` | Hyperburst's launcher profile. `wa` is the multi-request profile; keep it. |
 
@@ -20,6 +21,7 @@ What each setting does, what this image uses, and why. The numbers come from
 |---|---|---|
 | `FLASH_NEXT_EDITION` | `normal` | The edition with no output-changing approximations on by default (see [Editions](#editions)). |
 | `CONC` | `8` | Requests decoded at once. See [How many at once](#how-many-at-once). |
+| `FLASH_NEXT_CHUNK` | `4096` | Prompt tokens per prefill chunk, as pennyroyal. Hyperburst uses 8192 at `CONC` above 1, which ran out of GPU memory under several long prompts at once; see [Memory](#memory). |
 | `WA_MEM_FRACTION` | `0.93` | Share of GPU memory for weights and caches. Upstream's 0.96, and 0.94, crashed the server; see [Memory](#memory). |
 | `CONTEXT_LENGTH` | `524288` | Longest request, prompt and answer together. Above the model's native 262,144 the launcher adds factor-2 YaRN, as pennyroyal does; see [Context length](#context-length). |
 | `WA_LONG_MEM_FRACTION` | `0.93` | The memory share the launcher switches to when `CONTEXT_LENGTH` is above 262,144. Upstream's default is 0.96, which crashes; this keeps 0.93. |
@@ -159,6 +161,14 @@ full 262k-token contexts, or one 524k context and more, in its KV cache.
 (`WA_SLOTS = 5 × CONC`), and those come out of the same share, so a higher `CONC` leaves less KV
 cache. The KV cache does not shrink smoothly with the fraction either: 0.92 leaves about 5 GB
 more working memory than 0.93 and costs more than half of the KV cache.
+
+**Prefill size counts too.** The working memory a prefill takes grows with the prompt tokens it
+processes at once. With Hyperburst's 8,192-token chunks and SGLang's 16,384-token prefill batch,
+an agent workload of several 7,000–10,000-token prompts at once crashed both servers within a
+minute (`torch.OutOfMemoryError` in a linear-attention prefill, 144 MiB asked with 86 MiB
+free), at 0.93 and with the same free memory at 262,144 and 524,288 context. The image prefills
+in 4,096-token chunks, as pennyroyal did, and at most 8,192 tokens per batch; the KV cache and
+the memory share stay as they were (741,120 tokens at 524,288 context).
 
 **Other processes on the GPU count.** Anything that allocates GPU memory after the server has
 started (a second service, a job that runs while the GPU is idle) comes out of the free memory
