@@ -96,7 +96,7 @@ the checkpoint above was tested here.
 ```bash
 git clone https://github.com/jwillberg/qwen3.8-flash-next-rtxpro6000-hyperburst.git
 cd qwen3.8-flash-next-rtxpro6000-hyperburst
-sudo docker build -t qwen3.8-flash-next-hyperburst:31d982ca5 .
+sudo docker build -t qwen3.8-flash-next-hyperburst:v1.1.0 .
 ```
 
 The build pulls the pennyroyal base image

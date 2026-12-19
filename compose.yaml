@@ -2,7 +2,7 @@
 #   docker compose up -d && docker compose logs -f
 services:
   hyperburst:
-    image: qwen3.8-flash-next-hyperburst:31d982ca5
+    image: qwen3.8-flash-next-hyperburst:v1.1.0
     build: .
     init: true                 # reaps the launcher's compiler and worker processes
     restart: unless-stopped

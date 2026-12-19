@@ -104,6 +104,29 @@ V4.1 Flash).
 Most retries improved the answer, none fixed it, and a retry can also make it worse: the remaining failures came from the fact the
 prompt did not give (see [The benchmark](#the-benchmark)). A `medium` retry took 18–45 s.
 
+## Agent turns: reusing the conversation's tokens (v1.1.0)
+
+Every agent turn resends the whole conversation, so the server tokenizes the same history again on every call: the
+model's tokenizer takes 230–270 ms for 150k tokens, on the CPU, before prefill starts. Since v1.1.0 the image keeps
+the tokens of earlier prompts and tokenizes only the text after the last complete message they share
+(`SGLANG_PREFIX_TOKENIZE`, see [settings](settings.md#the-image-s-own-settings)).
+
+Same GPU and cache, one request at a time; a turn is a 120k-token cached history plus a short new message:
+
+| | v1.0.0 | v1.1.0 |
+|---|---|---|
+| Time to first token, later turns | 0.476 / 0.468 / 0.478 s | **0.220 / 0.218 / 0.204 s** |
+| Time to first token, cold 100k prompt | 9.0–9.6 s | 8.9–9.8 s (nothing to reuse) |
+| Decode, one request / eight together | 248 / 866 tok/s | 259 / 875 tok/s (no change) |
+| Tool call, code edits | ok, 5 of 5 correct | ok, 5 of 5 correct |
+
+Tokenizing alone, offline on the same tokenizer and chat template: 228–272 ms per 150k-token turn without reuse,
+15–18 ms with it. The prompt is cut only right after `<|im_end|>`; the tokenizer never merges across a special
+token, so the reused tokens are exactly those of a full tokenization. `tests/test_prefix_tokenize.py` checks this
+over 64 turns of interleaved conversations with tools, tool results, reasoning, non-ASCII text and a literal
+`<|im_end|>` inside a message (0 differences), and a server run with `SGLANG_PREFIX_TOKENIZE_VERIFY=1`, which
+tokenizes every prompt both ways and compares, logged none either.
+
 ## What did not help
 
 | Tried | Result | Why |

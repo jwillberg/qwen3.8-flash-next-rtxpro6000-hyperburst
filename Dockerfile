@@ -7,7 +7,7 @@
 # (serve-fast.sh) puts the fork source and its assembled FlashInfer 0.6.17 tree first on
 # PYTHONPATH, so the base image's SGLang and FlashInfer 0.7.5 are not used.
 #
-# Build:  docker build -t qwen3.8-flash-next-hyperburst:<version> .
+# Build:  docker build -t qwen3.8-flash-next-hyperburst:v1.1.0 .
 FROM ghcr.io/jpezzulli/sglang-rtxpro6000@sha256:2854461ec0bcac5d319524d5222d2b552bc9cbfab7a2cacbf767fa780312ba0e
 
 ARG HYPERBURST_REPO=https://github.com/aiueo52/sglang-rtxpro6000.git

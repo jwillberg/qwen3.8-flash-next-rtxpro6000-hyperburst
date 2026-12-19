@@ -35,6 +35,7 @@ What this image adds to Hyperburst, and why:
 | **Memory fraction 0.93** | Upstream's 0.96, and 0.94, crashed the server on long prompts. |
 | **Prefill in 4,096-token chunks**, 8,192 per batch (as pennyroyal) | Hyperburst's 8,192 and 16,384 crashed both servers under several long agent prompts at once. |
 | **8 requests at once** | Highest total throughput for an agent workload. |
+| **Reuses the tokens of the conversation so far** (v1.1.0) | An agent resends its whole history on every turn, and tokenizing a 150k-token prompt takes about 0.25 s of CPU before the GPU starts. The image keeps the tokens of earlier prompts and tokenizes only the new part. Time to first token of a turn on a 120k cached history: 0.47 s → 0.21 s. The tokens are exactly the same as before. |
 | **Working `/v1/responses`** for text-only requests | Hyperburst's Responses endpoint fails every request without an image ("texts cannot be empty"); the image patches it. Chat Completions was not affected. |
 | API key, model name, `0.0.0.0` | Hyperburst's launcher binds `127.0.0.1` with no key. |
 | Four build fixes | The fork does not build on the base image as it is; see [troubleshooting](docs/troubleshooting.md#build). |
@@ -45,6 +46,7 @@ What this image adds to Hyperburst, and why:
 - [Production](docs/production.md): health, drain, replacing a running server, retry ladder
 - [Troubleshooting](docs/troubleshooting.md): every error we hit, its cause and fix
 - [Benchmark scripts](bench/)
+- [Changelog](CHANGELOG.md)
 
 ## Quick start
 
@@ -59,7 +61,7 @@ hf download jpezzulli/OrcaRouter-Qwen3.8-Flash-Next-Uncensored-ModelOpt-NVFP4 \
 
 git clone https://github.com/jwillberg/qwen3.8-flash-next-rtxpro6000-hyperburst.git
 cd qwen3.8-flash-next-rtxpro6000-hyperburst
-docker build -t qwen3.8-flash-next-hyperburst:31d982ca5 .
+docker build -t qwen3.8-flash-next-hyperburst:v1.1.0 .
 
 cp .env.example .env      # set HB_API_KEY (openssl rand -hex 32), HB_MODEL_DIR, HB_GPU
 mkdir -p /srv/hyperburst-cache && sudo chown 1000:1000 /srv/hyperburst-cache
