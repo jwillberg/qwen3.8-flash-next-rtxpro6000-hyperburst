@@ -7,7 +7,7 @@
 # (serve-fast.sh) puts the fork source and its assembled FlashInfer 0.6.17 tree first on
 # PYTHONPATH, so the base image's SGLang and FlashInfer 0.7.5 are not used.
 #
-# Build:  docker build -t qwen3.8-flash-next-hyperburst:31d982ca5 .
+# Build:  docker build -t qwen3.8-flash-next-hyperburst:<version> .
 FROM ghcr.io/jpezzulli/sglang-rtxpro6000@sha256:2854461ec0bcac5d319524d5222d2b552bc9cbfab7a2cacbf767fa780312ba0e
 
 ARG HYPERBURST_REPO=https://github.com/aiueo52/sglang-rtxpro6000.git
@@ -85,6 +85,28 @@ new = """        if is_multimodal and processed_messages.prompt:
 """
 assert source.count(old) == 1, "serving_responses.py changed upstream; review patch 6"
 path.write_text(source.replace(old, new))
+PATCH
+
+# 7. Reuse the token ids of an already-tokenized prompt prefix. An agent resends its whole history every turn, and
+#    tokenizing a 150k-token prompt took 228-272 ms; with the cache, later turns took 15-18 ms. The prompt is cut only
+#    right after <|im_end|> (special tokens are never merged across), so the ids are exactly the full encoding's
+#    (0 mismatches over 64 test turns, tests/test_prefix_tokenize.py). SGLANG_PREFIX_TOKENIZE=0 turns it off.
+COPY patches/prefix_tokenize.py /opt/hyperburst/python/sglang/srt/entrypoints/openai/prefix_tokenize.py
+RUN /opt/pennyroyal/.venv/bin/python - <<'PATCH'
+from pathlib import Path
+path = Path("/opt/hyperburst/python/sglang/srt/entrypoints/openai/serving_chat.py")
+source = path.read_text()
+old = """prompt_ids = self.tokenizer_manager.tokenizer.encode(
+                    rendered_prompt, **encode_kwargs
+                )"""
+new = """prompt_ids = prefix_encode(
+                    self.tokenizer_manager.tokenizer, rendered_prompt, **encode_kwargs
+                )"""
+assert source.count(old) == 1, "serving_chat.py changed upstream; review patch 7"
+source = source.replace(old, new)
+imp = "from sglang.srt.entrypoints.openai.prefix_tokenize import prefix_encode\n"
+first = source.index("\nimport ") + 1
+path.write_text(source[:first] + imp + source[first:])
 PATCH
 
 COPY --chmod=755 serve.sh /usr/local/bin/hyperburst-serve
