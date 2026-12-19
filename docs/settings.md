@@ -13,7 +13,7 @@ What each setting does, what this image uses, and why. The numbers come from
 | `HB_MAX_THINK_TOKENS` | `131072` | Thinking budget per request; then the server ends the thinking and the model answers. `0` turns the limit off. Give requests a `max_tokens` above it (150,000), or a long thought ends at `max_tokens` instead. |
 | `HB_MAX_PREFILL_TOKENS` | `8192` | Most prompt tokens prefilled in one batch, across requests. SGLang's default 16,384 ran out of GPU memory under several long prompts at once; see [Memory](#memory). |
 | `HB_PORT` | `8001` | Port inside the container. |
-| `SGLANG_PREFIX_TOKENIZE` | `1` | Reuse the tokens of earlier prompts and tokenize only the new part (v1.1.0). `0` turns it off. `SGLANG_PREFIX_TOKENIZE_MAX_CHARS` (64M characters) caps the kept prompts; prompts under `SGLANG_PREFIX_TOKENIZE_MIN_CHARS` (20,000) are tokenized whole. `SGLANG_PREFIX_TOKENIZE_VERIFY=1` also tokenizes whole and compares: for testing only. See [results](results.md#agent-turns-reusing-the-conversation-s-tokens-v1-1-0). |
+| `SGLANG_PREFIX_TOKENIZE` | `1` | Reuse the tokens of earlier prompts and tokenize only the new part (v1.1.0). `0` turns it off. `SGLANG_PREFIX_TOKENIZE_MAX_CHARS` (64M characters) caps the kept prompts; prompts under `SGLANG_PREFIX_TOKENIZE_MIN_CHARS` (20,000) are tokenized whole. `SGLANG_PREFIX_TOKENIZE_VERIFY=1` also tokenizes whole and compares: for testing only. See [results](results.md#agent-turns-reusing-the-conversations-tokens-v110). |
 | `HB_PROFILE` | `wa` | Hyperburst's launcher profile. `wa` is the multi-request profile; keep it. |
 
 ## Hyperburst settings this image sets

@@ -4,7 +4,7 @@
 
 - Reuses the tokens of the conversation so far: an agent turn tokenizes only its new part. Time to first token on a
   120k-token cached history 0.47 s → 0.21 s; tokens unchanged. `SGLANG_PREFIX_TOKENIZE=0` turns it off.
-  See [results](docs/results.md#agent-turns-reusing-the-conversation-s-tokens-v1-1-0).
+  See [results](docs/results.md#agent-turns-reusing-the-conversations-tokens-v110).
 - Image tag is the release version (`qwen3.8-flash-next-hyperburst:v1.1.0`).
 
 ## v1.0.0 — 2026-12-15

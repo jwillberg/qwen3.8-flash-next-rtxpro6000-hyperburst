@@ -109,7 +109,7 @@ prompt did not give (see [The benchmark](#the-benchmark)). A `medium` retry took
 Every agent turn resends the whole conversation, so the server tokenizes the same history again on every call: the
 model's tokenizer takes 230–270 ms for 150k tokens, on the CPU, before prefill starts. Since v1.1.0 the image keeps
 the tokens of earlier prompts and tokenizes only the text after the last complete message they share
-(`SGLANG_PREFIX_TOKENIZE`, see [settings](settings.md#the-image-s-own-settings)).
+(`SGLANG_PREFIX_TOKENIZE`, see [settings](settings.md#the-images-own-settings)).
 
 Same GPU and cache, one request at a time; a turn is a 120k-token cached history plus a short new message:
 
